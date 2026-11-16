@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="mr-globe" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2d4f78"/>
+      <stop offset="1" stop-color="#1b2f4a"/>
+    </linearGradient>
+  </defs>
+  <!-- globe -->
+  <circle cx="32" cy="32" r="28" fill="url(#mr-globe)" stroke="#86aedb" stroke-width="4"/>
+  <!-- equator and central meridians -->
+  <g fill="none" stroke="#5f8fc4" stroke-width="3" stroke-linecap="round">
+    <path d="M6 32H58"/>
+    <ellipse cx="32" cy="32" rx="12" ry="28"/>
+  </g>
+  <!-- highlighted meridian -->
+  <path d="M32 4C57 17 57 47 32 60" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="50" cy="32" r="4.5" fill="#6fb3ff" stroke="#ffffff" stroke-width="2.5"/>
+</svg>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Meridian – Länder, Hauptstädte &amp; Flaggen lernen</title>
+  <link rel="icon" type="image/svg+xml" href="resources/meridian.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ Header + learning progress (global) ============ -->
+<section id="progressTop" class="progress-top" hidden aria-label="Lernfortschritt">
+  <div class="appbar">
+    <span class="appbar-brand"><img class="appbar-logo" src="resources/meridian.svg" alt="" width="28" height="28">Meridian</span>
+    <div class="appbar-user">
+      <div class="account">
+        <button class="avatar" id="accountBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="accountMenu" aria-label="Konto" title="Konto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="3.6"/><path d="M5 19.5c1.4-3 4-4.5 7-4.5s5.6 1.5 7 4.5"/></svg>
+        </button>
+        <div class="account-menu" id="accountMenu" role="dialog" aria-label="Konto" tabindex="-1" hidden>
+          <div class="code-card">
+            <label class="code-title" for="codeInput"><img src="resources/meridian.svg" alt="" width="22" height="22">Dein Code</label>
+            <div class="code-field">
+              <input id="codeInput" class="code-input" type="password" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="codeHelp codeNote" data-1p-ignore data-lpignore="true">
+              <button type="button" class="code-eye" id="codeEye" aria-pressed="false" aria-label="Code anzeigen" title="Code anzeigen" hidden></button>
+            </div>
+            <button type="button" class="code-copy" id="codeCopy" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+              <span id="codeCopyLabel" aria-live="polite">Kopieren</span>
+            </button>
+            <div id="codeNote" class="code-note" role="status"></div>
+            <div id="codeError" class="form-error" role="alert"></div>
+            <p id="codeHelp" class="code-help"></p>
+          </div>
+          <hr class="menu-sep">
+          <button type="button" id="deleteAccountBtn" class="danger">Code &amp; Spielstand löschen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pg-inner">
+    <div class="pg-head"><span class="pg-title">Lernfortschritt</span><div class="pg-right"><span id="pgScoreWrap" class="pg-score" title="1× richtig = 1, 2× = 2, erlernt (3×) = 3 Punkte, zuletzt falsch = −1 Punkt je Eintrag">Punkte <b id="pgScore">0</b></span><span id="pgSummary" class="pg-summary"></span></div></div>
+    <div class="pg-line">
+      <div id="pgBar" class="pg-bar" role="img" aria-label="Verteilung der Lernstände"></div>
+      <button id="pgToggle" class="pg-toggle" type="button" aria-expanded="false" aria-controls="pgDetail" aria-label="Details nach Länder, Städte, Flaggen ein-/ausklappen" title="Aufteilung nach Länder, Städte, Flaggen">
+        <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <ul id="pgLegend" class="pg-legend"></ul>
+    <div id="pgDetail" class="pg-detail" aria-hidden="true"><div class="pg-detail-clip"><div id="pgDetailRows" class="pg-detail-rows"></div></div></div>
+  </div>
+</section>
+
+<div id="sessionNote" class="session-note" role="status" hidden>
+  <span id="sessionNoteText"></span>
+  <button class="btn" id="sessionRetry" type="button">Erneut versuchen</button>
+</div>
+
+<!-- Loading layer while a code is being checked (Esc cancels) -->
+<dialog id="checkDialog" class="modal busy" aria-label="Code wird geprüft">
+  <div role="status" aria-busy="true"><span class="spinner" aria-hidden="true"></span><span>Code wird geprüft …</span></div>
+</dialog>
+
+<dialog id="switchDialog" class="modal" aria-labelledby="switchTitle" aria-describedby="switchText">
+  <h2 id="switchTitle">Spielstand laden?</h2>
+  <div id="switchText">
+    <p>Dieser Browser wechselt zum gespeicherten Spielstand des Codes <b id="switchTarget" class="mono-code"></b>.</p>
+    <p>Der Spielstand deines aktuellen Codes bleibt auf dem Server erhalten. Du kannst ihn jederzeit zurückholen, indem du den aktuellen Code wieder eingibst – kopiere ihn dir am besten vorher.</p>
+  </div>
+  <div class="modal-actions">
+    <button class="btn ghost" id="switchCopy" type="button">Aktuellen Code kopieren</button>
+    <button class="btn ghost" id="switchCancel" type="button" autofocus>Abbrechen</button>
+    <button class="btn primary" id="switchConfirm" type="button">Spielstand laden</button>
+  </div>
+</dialog>
+
+<!-- ============ Home screen ============ -->
+<main id="home" class="screen active">
+
+  <section class="panel">
+    <div class="setting">
+      <h2>Region</h2>
+      <div class="regionmap" role="group" aria-label="Regionen">
+        <svg id="rmap"></svg>
+        <button class="chip rm-world" id="rmWorld" type="button">Alle</button>
+        <div class="rm-caption" id="rmCaption" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="setting">
+      <h2>Filter</h2>
+      <div class="chips toggles" id="filterToggles" role="group" aria-label="Fragenauswahl"></div>
+    </div>
+  </section>
+
+  <div class="side">
+    <section class="panel setting modes-panel">
+      <h2 class="section-title">Spielmodus wählen</h2>
+      <div class="modes" id="modes" role="group" aria-label="Spielmodus"></div>
+      <div class="start-box">
+        <button class="btn start" id="startBtn" type="button">Starten <span id="startCount" class="start-count"></span> <kbd>↵</kbd></button>
+      </div>
+    </section>
+
+    <section class="panel setting practice-panel">
+      <button class="btn practice" id="practiceBtn" type="button" aria-describedby="practiceHint">Üben <span id="practiceCount" class="start-count"></span> <span class="kbd-combo"><kbd>⇧</kbd><span>+</span><kbd>↵</kbd></span></button>
+      <p class="practice-hint" id="practiceHint">Wiederholt deine Fehler fortlaufend, bis alle erlernt sind.</p>
+    </section>
+    <section class="panel setting practice-panel">
+      <button class="btn practice" id="repeatBtn" type="button" aria-describedby="repeatHint">Wiederholen <span id="repeatCount" class="start-count"></span></button>
+      <p class="practice-hint" id="repeatHint">Wiederholt alles, was du schon erlernt hast.</p>
+    </section>
+  </div>
+
+</main>
+
+<!-- ============ Game ============ -->
+<main id="game" class="screen">
+  <div class="topbar">
+    <div class="toggles" id="gameToggles" role="group" aria-label="Fragenauswahl"></div>
+    <div class="counter" title="Aktuelle Frage dieser Runde">Frage <span id="qNum">1</span></div>
+    <div class="score" title="Richtig"><span id="scoreVal">0</span> ✓</div>
+    <button type="button" class="btn stop" id="quitBtn" aria-label="Runde beenden und Statistik anzeigen">■ Stopp <kbd>Esc</kbd></button>
+  </div>
+
+  <div class="stage" id="stage">
+    <aside class="question card" id="question" aria-live="polite">
+      <div class="q-label" id="qLabel"></div>
+      <div class="q-flag" id="qFlag" hidden><img alt="Flagge"></div>
+      <div class="q-main" id="qMain"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback" hidden></div>
+      <button type="button" class="btn primary next" id="nextBtn" hidden>Weiter <kbd>↵</kbd></button>
+    </aside>
+
+    <div class="mapwrap card">
+      <svg id="map" viewBox="0 0 1000 540" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Weltkarte"></svg>
+      <div class="zoom">
+        <button type="button" class="btn icon" id="zIn" aria-label="Vergrößern">+</button>
+        <button type="button" class="btn icon" id="zOut" aria-label="Verkleinern">−</button>
+        <button type="button" class="btn icon" id="zReset" aria-label="Ansicht zurücksetzen" title="Ansicht zurücksetzen">⌂</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ============ Result ============ -->
+<main id="result" class="screen">
+  <div class="result-card card">
+    <div class="res-head">
+      <div><h2 id="resTitle">Geschafft</h2><p id="resSub"></p></div>
+      <div class="big" id="resPct">0 %</div>
+    </div>
+    <div class="ring" id="ring"></div>
+    <div class="res-tiles" id="resTiles"></div>
+    <table class="res-table" id="resKinds"></table>
+    <div class="result-actions">
+      <button type="button" class="btn primary" id="againBtn">Nochmal spielen <kbd>↵</kbd></button>
+      <button type="button" class="btn ghost" id="menuBtn">Zum Menü <kbd>Esc</kbd></button>
+    </div>
+    <div id="mistakes" class="mistakes"></div>
+  </div>
+</main>
+
+<!-- Toast: fixed overlay, shown on every screen (see toast() in app.js) -->
+<div class="toast" id="toast" role="status" hidden></div>
+<canvas id="confetti" class="fx-confetti" aria-hidden="true"></canvas>
+<div id="fxFlash" class="fx-flash" aria-hidden="true"></div>
+<div id="fxDelta" class="fx-delta" aria-hidden="true"></div>
+
+<script src="vendor/d3-array.min.js"></script>
+<script src="vendor/d3-geo.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

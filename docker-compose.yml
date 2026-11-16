@@ -1,0 +1,28 @@
+services:
+  meridian:
+    build: .
+    image: meridian:latest
+    container_name: meridian
+    restart: unless-stopped
+    init: true               # proper PID 1: forwards signals, reaps zombies
+    expose:
+      - "8080"               # no host port is published: the reverse proxy (Coolify/Traefik) reaches the container over the Docker network
+    environment:
+      # The app always runs behind exactly one TLS-terminating reverse proxy.
+      PROD: "true"
+    volumes:
+      - meridian-data:/data     # SQLite database (code hashes + progress)
+    # Hardening: the server only writes to /data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 200
+
+volumes:
+  meridian-data:
+    name: meridian-data   # fixed name (no project prefix) so `docker run -v meridian-data:/data` in the README matches

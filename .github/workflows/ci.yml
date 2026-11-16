@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Syntax check
+        run: npm run check
+      - name: Smoke test
+        run: |
+          PORT=8099 DATA_DIR="$RUNNER_TEMP/meridian-data" node server/server.js &
+          sleep 3
+          curl -fsS http://127.0.0.1:8099/ -o /dev/null
+          curl -fsS -X POST http://127.0.0.1:8099/api/pin/new -H 'content-type: application/json' -d '{}'
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t meridian:ci .

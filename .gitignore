@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Runtime data (SQLite database created by `npm start`) – never commit
+/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Environment / secrets
+.env
+.env.*
+*.pem
+
+# Logs
+*.log
+npm-debug.log*
+
+# Temporary / backup files
+*.tmp
+*.bak
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE / editor / AI tooling
+.idea/
+.vscode/
+*.iml
+.claude/
