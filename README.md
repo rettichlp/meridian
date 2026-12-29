@@ -103,7 +103,7 @@ meridian/
 ├── package.json
 ├── LICENSE
 ├── README.md
-└── .github/workflows/ci.yml, .dockerignore, .editorconfig, .gitattributes, .gitignore
+└── .github/workflows/, .dockerignore, .editorconfig, .gitattributes, .gitignore
 ```
 
 ## API overview
@@ -196,6 +196,8 @@ malformed %-escapes and null bytes give 400. (A 403 check remains in the code on
   proxies such as nginx).
 - **CI:** `.github/workflows/ci.yml` runs the syntax check and a smoke test (start the server, load `/`, create a code) on Node 22 and
   24, and builds the Docker image, on every push and pull request.
+- **Release:** start `.github/workflows/release.yml` by hand on GitHub and enter the version. It updates the version on `develop`, merges
+  `develop` into `main` and creates the GitHub release.
 
 ## Security notes
 
