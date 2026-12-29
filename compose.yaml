@@ -1,0 +1,22 @@
+services:
+  meridian:
+    build: .
+    image: meridian:latest
+    container_name: meridian
+    restart: unless-stopped
+    init: true
+    environment:
+      PROD: ${PROD:-true} # behind exactly one reverse proxy that terminates TLS
+    volumes: [ meridian-data:/data ]
+    read_only: true
+    tmpfs: [ /tmp ]
+    cap_drop: [ ALL ]
+    security_opt: [ "no-new-privileges:true" ]
+    mem_limit: 512m
+    pids_limit: 200
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+volumes:
+  meridian-data: { name: meridian-data }
