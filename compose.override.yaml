@@ -1,0 +1,5 @@
+services:
+  meridian:
+    ports: [ "127.0.0.1:8080:8080" ]
+    environment:
+      PROD: "false" # without TLS some browsers drop the Secure cookie
