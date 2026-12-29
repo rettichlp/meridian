@@ -38,7 +38,10 @@ code-based progress storage (no login screen) and SQLite storage for your learni
 docker compose up -d --build
 ```
 
-`docker-compose.yml` sets `PROD` to `"true"` and publishes the port on `127.0.0.1` only, because the deployment runs behind a reverse proxy (see [Deployment](#deployment)). For local runs without a proxy, override `PROD` with `false`, e.g. in a `docker-compose.override.yml`; with `PROD=true` some browsers (Safari) drop the `Secure` cookie over `http://localhost`, so progress cannot be saved there.
+`compose.yaml` sets `PROD` to `true` and publishes no port, because the deployment runs behind a reverse proxy
+(see [Deployment](#deployment)). On your own computer, `docker compose up` also loads `compose.override.yaml`: it publishes the port on
+`127.0.0.1` and sets `PROD` to `false`, because with `PROD=true` some browsers (Safari) drop the `Secure`
+cookie over `http://localhost`, so progress cannot be saved there.
 
 Open <http://localhost:8080>. No sign-in is needed: a code is created automatically the first time something is saved. To continue on another device, reveal and copy the code in the account menu, then enter it in the same field on the other device.
 
@@ -81,7 +84,8 @@ meridian/
 │   └── vendor/            # Browser libraries d3-geo, d3-array, topojson-client
 ├── data/                  # SQLite database (created at runtime, not committed)
 ├── Dockerfile
-├── docker-compose.yml
+├── compose.yaml           # Read by Coolify
+├── compose.override.yaml  # Port and settings for the own computer
 ├── package.json
 ├── LICENSE
 ├── README.md
